@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cupcake Clicker – Sprinkles</title>
+  <style>
+    :root {
+      --bg: #ffeef7;
+      --card: #ffffffee;
+      --accent: #ff8ac9;
+      --accent-dark: #c94f8f;
+      --text-main: #5b2340;
+      --text-soft: #7b2b4b;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 0;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    h1, h2, h3 {
+      text-align: center;
+      margin: 0.4em 0;
+    }
+    #loginScreen, #gameScreen {
+      margin-top: 30px;
+      width: 95%;
+      max-width: 1200px;
+    }
+    #loginCard {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    #loginCard input {
+      padding: 6px 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-right: 6px;
+    }
+    #loginCard button {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #loginCard button:hover {
+      background: var(--accent-dark);
+    }
+
+    #topBar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    #welcomeUser {
+      font-size: 16px;
+      font-weight: bold;
+    }
+    #statsBar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      font-size: 13px;
+    }
+    .statChip {
+      background: var(--card);
+      border-radius: 999px;
+      padding: 4px 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    #mainLayout {
+      display: grid;
+      grid-template-columns: 1.2fr 1.8fr 1.2fr;
+      grid-template-rows: auto auto;
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      #mainLayout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #f0cfe2;
+      padding-bottom: 4px;
+      font-size: 15px;
+    }
+
+    #centerCard {
+      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    #cupcakeBtn {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 4px solid var(--accent);
+      background: radial-gradient(circle at 30% 30%, #fff, #ffb6e1);
+      cursor: pointer;
+      margin: 10px auto;
+      display: block;
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--text-soft);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
+    }
+    #cupcakeBtn:active {
+      transform: scale(0.96);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+
+    #centerStats {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    #upgradesList {
+      max-height: 360px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .upgrade {
+      border-bottom: 1px solid #f1d6e6;
+      padding: 6px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .upgradeInfo {
+      flex: 1;
+    }
+    .upgrade button {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .upgrade button:hover {
+      background: var(--accent-dark);
+    }
+
+    #eventLog {
+      font-size: 11px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    #eventLog div {
+      margin-bottom: 2px;
+    }
+
+    #leaderboardTable {
+      width: 100%;
+      font-size: 11px;
+      border-collapse: collapse;
+    }
+    #leaderboardTable th, #leaderboardTable td {
+      border-bottom: 1px solid #f1d6e6;
+      padding: 3px 4px;
+      text-align: left;
+    }
+
+    #prestige p {
+      font-size: 12px;
+      margin: 4px 0;
+    }
+    #prestige button {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      background: #ffb347;
+      color: #5b2a00;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    #prestige button:hover {
+      background: #ff9a1a;
+    }
+
+    /* Hidden firewall button (top-right) */
+    #firewallHotspot {
+      position: fixed;
+      top: 5px;
+      right: 5px;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      opacity: 0;
+      z-index: 100;
+    }
+
+    /* Firewall modal */
+    #firewallModal, #adminPanel {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 0 18px rgba(0,0,0,0.35);
+      z-index: 200;
+      display: none;
+      width: 340px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    #firewallModal h3, #adminPanel h3 {
+      margin-top: 0;
+    }
+    #firewallModal input {
+      width: 100%;
+      margin: 5px 0 10px;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    #firewallModal button {
+      margin-right: 5px;
+      margin-top: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    #firewallExitBtn {
+      background: #ddd;
+    }
+    #firewallSubmitBtn {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* Blue dot for admin panel (left corner) */
+    #adminDot {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #1e90ff;
+      cursor: pointer;
+      display: none;
+      z-index: 150;
+      box-shadow: 0 0 8px rgba(0,0,0,0.4);
+    }
+
+    /* Admin panel */
+    #adminPanel {
+      width: 520px;
+    }
+    #adminPanel h4 {
+      margin: 8px 0 4px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 2px;
+      font-size: 13px;
+    }
+    #adminPanel button {
+      padding: 4px 8px;
+      margin: 2px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+      background: #f3f3f3;
+    }
+    #adminPanel button:hover {
+      background: #e0e0e0;
+    }
+    #adminPanel .danger {
+      background: #ffb3b3;
+    }
+    #adminPanel .danger:hover {
+      background: #ff8a8a;
+    }
+    #adminPanel .primary {
+      background: #c9e4ff;
+    }
+    #adminPanel .primary:hover {
+      background: #a9d4ff;
+    }
+    #adminPanel input[type="number"],
+    #adminPanel input[type="text"],
+    #adminPanel input[type="color"] {
+      padding: 4px;
+      font-size: 11px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      margin: 2px 0;
+    }
+    #adminCloseBtn {
+      margin-top: 6px;
+      background: #ddd;
+    }
+    #adminConsoleLog {
+      font-size: 10px;
+      max-height: 120px;
+      overflow-y: auto;
+      background: #fafafa;
+      border-radius: 6px;
+      border: 1px solid #eee;
+      padding: 4px;
+    }
+    #adminConsoleLog div {
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="firewallHotspot" title=" "></div>
+<div id="adminDot" title="Admin panel"></div>
+
+<!-- Firewall Modal -->
+<div id="firewallModal">
+  <h3 id="firewallTitle">Firewall 1/3</h3>
+  <p id="firewallPrompt">Enter the secret code:</p>
+  <input type="text" id="firewallInput">
+  <div style="text-align:right;">
+    <button id="firewallExitBtn">Exit to game</button>
+    <button id="firewallSubmitBtn">Submit</button>
+  </div>
+  <p id="firewallMessage" style="color:red; font-size:12px;"></p>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel">
+  <h3>Admin Panel – Chaos Controls</h3>
+
+  <h4>Quick Controls</h4>
+  <button id="ruinFunBtn" class="danger">Ruin the fun (infinite sprinkles)</button>
+  <button id="doNotPressBtn" class="danger">DO NOT PRESS (all upgrades cost 1)</button>
+  <br>
+  <label style="font-size:11px;">
+    Auto clicker level:
+    <input type="number" id="autoClickerInput" min="0" max="100000" value="0">
+  </label>
+  <span id="autoClickerLevelDisplay" style="font-size:11px;"></span>
+  <br>
+  <label style="font-size:11px;">
+    Background color:
+    <input type="color" id="bgColorInput" value="#ffeef7">
+  </label>
+
+  <h4>Massive Button Commands</h4>
+  <div id="adminButtonsContainer" style="max-height:220px; overflow-y:auto; border:1px solid #eee; padding:4px; border-radius:6px;"></div>
+
+  <h4>Command Console</h4>
+  <div style="display:flex; gap:4px; margin-bottom:4px;">
+    <input type="text" id="adminConsoleInput" placeholder="e.g. give 100000, set_spc 500, chaos on" style="flex:1;">
+    <button id="adminConsoleRunBtn" class="primary">Run</button>
+  </div>
+  <div id="adminConsoleLog"></div>
+
+  <button id="adminCloseBtn">Close</button>
+</div>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+  <div id="loginCard">
+    <h1>Cupcake Clicker</h1>
+    <h3>Sprinkles Edition</h3>
+    <p style="text-align:center; font-size:13px;">Enter your username to begin your sprinkle empire:</p>
+    <div style="text-align:center; margin-top:8px;">
+      <input type="text" id="usernameInput" placeholder="Username">
+      <button id="startGameBtn">Start</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game Screen -->
+<div id="gameScreen" style="display:none;">
+  <div id="topBar">
+    <div id="welcomeUser"></div>
+    <div id="statsBar">
+      <div class="statChip">Sprinkles: <span id="sprinklesDisplay">0</span></div>
+      <div class="statChip">SPC: <span id="spcDisplay">1</span></div>
+      <div class="statChip">SPS: <span id="spsDisplay">0</span></div>
+      <div class="statChip">Prestige: <span id="prestigeLevelDisplay">0</span> (x<span id="prestigeMultDisplay">1</span>)</div>
+    </div>
+  </div>
+
+  <div id="mainLayout">
+    <div id="upgrades" class="card">
+      <h3>Upgrades</h3>
+      <div id="upgradesList"></div>
+    </div>
+
+    <div id="centerCard" class="card">
+      <button id="cupcakeBtn">CUPCAKE</button>
+      <div id="centerStats">
+        Click the cupcake to earn sprinkles.<br>
+        Spend sprinkles on upgrades and prestige for multipliers.
+      </div>
+      <div id="prestige" style="margin-top:12px; width:100%; text-align:center;">
+        <h3>Prestige</h3>
+        <p>Reset your progress for a permanent sprinkle multiplier.</p>
+        <p>Next prestige requires <span id="prestigeCostDisplay">10000</span> sprinkles.</p>
+        <button id="prestigeBtn">Prestige</button>
+      </div>
+    </div>
+
+    <div id="events" class="card">
+      <h3>Events</h3>
+      <div id="eventLog"></div>
+    </div>
+
+    <div id="leaderboard" class="card">
+      <h3>Top 10 Global Leaderboard*</h3>
+      <p style="font-size:11px; margin-top:0;">*Stored locally on this device.</p>
+      <table id="leaderboardTable">
+        <thead>
+          <tr><th>#</th><th>User</th><th>Best Sprinkles</th></tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== Game State =====
+  let username = "";
+  let sprinkles = 0;
+  let sprinklesPerClick = 1;
+  let sprinklesPerSecond = 0;
+  let prestigeLevel = 0;
+  let prestigeMultiplier = 1;
+  let nextPrestigeCost = 10000;
+
+  let firewallStep = 1;
+  let firewallCompleted = false;
+  let adminUnlocked = false;
+  let autoClickerLevel = 0;
+
+  let chaosMode = false;
+  let screenShakeInterval = null;
+
+  const upgrades = [];
+  const upgradeNames = [
+    "Paper Cup Liners",
+    "Vanilla Frosting",
+    "Chocolate Chips",
+    "Rainbow Sprinkles",
+    "Cupcake Stand",
+    "Golden Baking Tray",
+    "Extra Fluffy Batter",
+    "Double Frosting Swirl",
+    "Cherry on Top",
+    "Cupcake Mascot",
+    "Sugar Crystals",
+    "Whipped Cream Peak",
+    "Caramel Drizzle",
+    "Strawberry Filling",
+    "Cookie Crumble Topping",
+    "Mini Cupcake Army",
+    "Cupcake Factory",
+    "Automated Frosting Arm",
+    "Sprinkle Cannon",
+    "Cupcake Delivery Drones",
+    "Cupcake Billboard Ads",
+    "Celebrity Cupcake Endorsement",
+    "Cupcake TV Show",
+    "Cupcake Universe Franchise",
+    "Quantum Cupcake Oven",
+    "Interdimensional Cupcake Portal",
+    "Cupcake Time Machine",
+    "Galactic Sprinkle Storm",
+    "Cupcake Singularity",
+    "Infinite Cupcake Recipe"
+  ];
+
+  upgradeNames.forEach((name, index) => {
+    const baseCost = Math.floor(20 * Math.pow(1.35, index));
+    const spcBonus = index < 10 ? 1 + Math.floor(index / 2) : 0;
+    const spsBonus = index >= 10 ? 1 + Math.floor((index - 10) / 2) : 0;
+    upgrades.push({
+      id: index,
+      name,
+      baseCost,
+      cost: baseCost,
+      spcBonus,
+      spsBonus,
+      owned: 0
+    });
+  });
+
+  // ===== DOM Elements =====
+  const loginScreen = document.getElementById("loginScreen");
+  const gameScreen = document.getElementById("gameScreen");
+  const usernameInput = document.getElementById("usernameInput");
+  const startGameBtn = document.getElementById("startGameBtn");
+  const welcomeUser = document.getElementById("welcomeUser");
+
+  const cupcakeBtn = document.getElementById("cupcakeBtn");
+  const sprinklesDisplay = document.getElementById("sprinklesDisplay");
+  const spcDisplay = document.getElementById("spcDisplay");
+  const spsDisplay = document.getElementById("spsDisplay");
+  const prestigeLevelDisplay = document.getElementById("prestigeLevelDisplay");
+  const prestigeMultDisplay = document.getElementById("prestigeMultDisplay");
+  const prestigeCostDisplay = document.getElementById("prestigeCostDisplay");
+  const upgradesList = document.getElementById("upgradesList");
+  const eventLog = document.getElementById("eventLog");
+  const leaderboardBody = document.getElementById("leaderboardBody");
+  const prestigeBtn = document.getElementById("prestigeBtn");
+
+  const firewallHotspot = document.getElementById("firewallHotspot");
+  const firewallModal = document.getElementById("firewallModal");
+  const firewallTitle = document.getElementById("firewallTitle");
+  const firewallPrompt = document.getElementById("firewallPrompt");
+  const firewallInput = document.getElementById("firewallInput");
+  const firewallSubmitBtn = document.getElementById("firewallSubmitBtn");
+  const firewallExitBtn = document.getElementById("firewallExitBtn");
+  const firewallMessage = document.getElementById("firewallMessage");
+
+  const adminDot = document.getElementById("adminDot");
+  const adminPanel = document.getElementById("adminPanel");
+  const ruinFunBtn = document.getElementById("ruinFunBtn");
+  const autoClickerInput = document.getElementById("autoClickerInput");
+  const autoClickerLevelDisplay = document.getElementById("autoClickerLevelDisplay");
+  const bgColorInput = document.getElementById("bgColorInput");
+  const doNotPressBtn = document.getElementById("doNotPressBtn");
+  const adminCloseBtn = document.getElementById("adminCloseBtn");
+  const adminButtonsContainer = document.getElementById("adminButtonsContainer");
+  const adminConsoleInput = document.getElementById("adminConsoleInput");
+  const adminConsoleRunBtn = document.getElementById("adminConsoleRunBtn");
+  const adminConsoleLog = document.getElementById("adminConsoleLog");
+
+  // ===== Start Game =====
+  startGameBtn.addEventListener("click", () => {
+    const name = usernameInput.value.trim();
+    if (!name) return;
+    username = name;
+    welcomeUser.textContent = "Welcome, " + username + "!";
+    loginScreen.style.display = "none";
+    gameScreen.style.display = "block";
+    loadLeaderboard();
+    renderUpgrades();
+    updateStats();
+    logEvent("Game started. Click the cupcake to earn sprinkles!");
+  });
+
+  // ===== Cupcake Click =====
+  cupcakeBtn.addEventListener("click", () => {
+    addSprinkles(sprinklesPerClick);
+  });
+
+  function addSprinkles(amount) {
+    sprinkles += amount * prestigeMultiplier;
+    sprinklesDisplay.textContent = Math.floor(sprinkles);
+    updateLeaderboard();
+  }
+
+  function updateStats() {
+    sprinklesDisplay.textContent = Math.floor(sprinkles);
+    spcDisplay.textContent = sprinklesPerClick * prestigeMultiplier;
+    spsDisplay.textContent = sprinklesPerSecond * prestigeMultiplier;
+    prestigeLevelDisplay.textContent = prestigeLevel;
+    prestigeMultDisplay.textContent = prestigeMultiplier.toFixed(2);
+    prestigeCostDisplay.textContent = nextPrestigeCost;
+  }
+
+  // ===== Upgrades =====
+  function renderUpgrades() {
+    upgradesList.innerHTML = "";
+    upgrades.forEach(upg => {
+      const div = document.createElement("div");
+      div.className = "upgrade";
+      const info = document.createElement("div");
+      info.className = "upgradeInfo";
+      info.innerHTML = `<strong>${upg.name}</strong><br>
+        Cost: ${upg.cost} sprinkles<br>
+        +${upg.spcBonus} SPC, +${upg.spsBonus} SPS (Owned: ${upg.owned})`;
+      const btn = document.createElement("button");
+      btn.textContent = "Buy";
+      btn.addEventListener("click", () => buyUpgrade(upg.id));
+      div.appendChild(info);
+      div.appendChild(btn);
+      upgradesList.appendChild(div);
+    });
+  }
+
+  function buyUpgrade(id) {
+    const upg = upgrades.find(u => u.id === id);
+    if (!upg) return;
+    if (sprinkles >= upg.cost) {
+      sprinkles -= upg.cost;
+      upg.owned += 1;
+      sprinklesPerClick += upg.spcBonus;
+      sprinklesPerSecond += upg.spsBonus;
+      upg.cost = Math.floor(upg.baseCost * Math.pow(1.5, upg.owned));
+      logEvent(`Bought upgrade: ${upg.name}`);
+      renderUpgrades();
+      updateStats();
+    } else {
+      logEvent(`Not enough sprinkles for ${upg.name}.`);
+    }
+  }
+
+  // ===== Prestige =====
+  prestigeBtn.addEventListener("click", () => {
+    if (sprinkles >= nextPrestigeCost) {
+      prestigeLevel += 1;
+      prestigeMultiplier = 1 + prestigeLevel * 0.5;
+      sprinkles = 0;
+      sprinklesPerClick = 1;
+      sprinklesPerSecond = 0;
+      upgrades.forEach(u => {
+        u.owned = 0;
+        u.cost = u.baseCost;
+      });
+      nextPrestigeCost = Math.floor(nextPrestigeCost * 3);
+      logEvent(`Prestiged to level ${prestigeLevel}! Multiplier is now x${prestigeMultiplier.toFixed(2)}.`);
+      renderUpgrades();
+      updateStats();
+    } else {
+      logEvent("Not enough sprinkles to prestige.");
+    }
+  });
+
+  // ===== Events =====
+  function logEvent(text) {
+    const time = new Date().toLocaleTimeString();
+    const p = document.createElement("div");
+    p.textContent = `[${time}] ${text}`;
+    eventLog.prepend(p);
+  }
+
+  function randomEvent() {
+    const roll = Math.random();
+    if (roll < 0.2) {
+      const bonus = Math.floor(50 + Math.random() * 150);
+      addSprinkles(bonus);
+      logEvent(`Lucky Sprinkle Shower! You gained ${bonus} sprinkles.`);
+    } else if (roll < 0.4) {
+      const boost = 5;
+      sprinklesPerSecond += boost;
+      logEvent(`Cupcake Rush! Auto sprinkles increased by ${boost} SPS for 15 seconds.`);
+      setTimeout(() => {
+        sprinklesPerSecond -= boost;
+        logEvent("Cupcake Rush ended.");
+        updateStats();
+      }, 15000);
+    } else if (roll < 0.6) {
+      logEvent("A mysterious cupcake appears... but nothing happens. Yet.");
+    } else if (roll < 0.8) {
+      logEvent("Cupcake festival in town! Clicking feels extra satisfying.");
+    } else {
+      const loss = Math.floor(Math.min(sprinkles * 0.1, 500));
+      sprinkles = Math.max(0, sprinkles - loss);
+      logEvent(`Oops! You dropped a tray of cupcakes and lost ${loss} sprinkles.`);
+    }
+    updateStats();
+  }
+
+  setInterval(() => {
+    if (gameScreen.style.display === "block") {
+      addSprinkles(sprinklesPerSecond);
+      updateStats();
+    }
+  }, 1000);
+
+  setInterval(() => {
+    if (gameScreen.style.display === "block") {
+      randomEvent();
+    }
+  }, 20000);
+
+  // ===== Leaderboard (local) =====
+  function loadLeaderboard() {
+    const data = localStorage.getItem("cupcakeLeaderboard");
+    let board = [];
+    if (data) {
+      try {
+        board = JSON.parse(data);
+      } catch (e) {}
+    }
+    renderLeaderboard(board);
+  }
+
+  function updateLeaderboard() {
+    const data = localStorage.getItem("cupcakeLeaderboard");
+    let board = [];
+    if (data) {
+      try {
+        board = JSON.parse(data);
+      } catch (e) {}
+    }
+    const best = Math.floor(sprinkles);
+    const existing = board.find(entry => entry.username === username);
+    if (existing) {
+      if (best > existing.bestSprinkles) {
+        existing.bestSprinkles = best;
+      }
+    } else {
+      board.push({ username, bestSprinkles: best });
+    }
+    board.sort((a, b) => b.bestSprinkles - a.bestSprinkles);
+    board = board.slice(0, 10);
+    localStorage.setItem("cupcakeLeaderboard", JSON.stringify(board));
+    renderLeaderboard(board);
+  }
+
+  function renderLeaderboard(board) {
+    leaderboardBody.innerHTML = "";
+    board.forEach((entry, index) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${index + 1}</td><td>${entry.username}</td><td>${entry.bestSprinkles}</td>`;
+      leaderboardBody.appendChild(tr);
+    });
+  }
+
+  // ===== Firewall Hidden Puzzle (no hints) =====
+  firewallHotspot.addEventListener("click", () => {
+    firewallStep = 1;
+    firewallCompleted = false;
+    showFirewallStep();
+    firewallModal.style.display = "block";
+    firewallInput.value = "";
+    firewallMessage.textContent = "";
+  });
+
+  function showFirewallStep() {
+    if (firewallStep === 1) {
+      firewallTitle.textContent = "Firewall 1/3";
+      firewallPrompt.textContent = "Enter the secret code:";
+    } else if (firewallStep === 2) {
+      firewallTitle.textContent = "Firewall 2/3";
+      firewallPrompt.textContent = "What is Jasper's favorite animal?";
+    } else {
+      firewallTitle.textContent = "Firewall 3/3";
+      firewallPrompt.textContent = "Firewall cleared!";
+    }
+  }
+
+  firewallSubmitBtn.addEventListener("click", () => {
+    const val = firewallInput.value.trim().toLowerCase();
+    firewallMessage.textContent = "";
+    if (firewallStep === 1) {
+      if (val === "spam") {
+        firewallStep = 2;
+        firewallInput.value = "";
+        showFirewallStep();
+      } else {
+        firewallMessage.textContent = "Incorrect code. Try again or press Exit.";
+      }
+    } else if (firewallStep === 2) {
+      if (val === "cat") {
+        firewallStep = 3;
+        firewallCompleted = true;
+        firewallModal.style.display = "none";
+        logEvent("Firewall cleared. Something appears on the left...");
+        unlockAdminDot();
+      } else {
+        firewallMessage.textContent = "Incorrect answer.";
+      }
+    }
+  });
+
+  firewallExitBtn.addEventListener("click", () => {
+    firewallModal.style.display = "none";
+  });
+
+  function unlockAdminDot() {
+    if (firewallCompleted && !adminUnlocked) {
+      adminUnlocked = true;
+      adminDot.style.display = "block";
+    }
+  }
+
+  // ===== Admin Panel =====
+  adminDot.addEventListener("click", () => {
+    adminPanel.style.display = "block";
+    autoClickerInput.value = autoClickerLevel;
+    autoClickerLevelDisplay.textContent = "Current auto clicker level: " + autoClickerLevel;
+  });
+
+  adminCloseBtn.addEventListener("click", () => {
+    adminPanel.style.display = "none";
+  });
+
+  ruinFunBtn.addEventListener("click", () => {
+    sprinkles = 1e18;
+    logEvent("Admin: Ruined the fun. Infinite sprinkles granted.");
+    updateStats();
+    updateLeaderboard();
+  });
+
+  autoClickerInput.addEventListener("change", () => {
+    const val = parseInt(autoClickerInput.value, 10) || 0;
+    autoClickerLevel = Math.max(0, val);
+    sprinklesPerSecond = autoClickerLevel;
+    autoClickerLevelDisplay.textContent = "Current auto clicker level: " + autoClickerLevel;
+    logEvent("Admin: Auto clicker level set to " + autoClickerLevel + ".");
+    updateStats();
+  });
+
+  bgColorInput.addEventListener("input", () => {
+    document.body.style.backgroundColor = bgColorInput.value;
+    logEvent("Admin: Background color changed.");
+  });
+
+  doNotPressBtn.addEventListener("click", () => {
+    upgrades.forEach(u => {
+      u.cost = 1;
+    });
+    logEvent("Admin: You pressed the forbidden button. All upgrades now cost 1 sprinkle.");
+    renderUpgrades();
+  });
+
+  // ===== Massive Admin Button Commands (100+) =====
+  const adminCommands = [];
+
+  // Give sprinkles commands (20)
+  for (let i = 1; i <= 20; i++) {
+    const amount = i * 5000;
+    adminCommands.push({
+      id: "give_" + amount,
+      label: "Give +" + amount.toLocaleString() + " sprinkles",
+      action: () => {
+        sprinkles += amount;
+        logEvent("Admin: Gave +" + amount.toLocaleString() + " sprinkles.");
+        updateStats();
+        updateLeaderboard();
+      }
+    });
+  }
+
+  // Multiply sprinkles commands (10)
+  const mults = [2, 3, 5, 10, 20, 50, 100, 250, 500, 1000];
+  mults.forEach(m => {
+    adminCommands.push({
+      id: "mult_" + m,
+      label: "Multiply sprinkles x" + m,
+      action: () => {
+        sprinkles *= m;
+        logEvent("Admin: Multiplied sprinkles by " + m + ".");
+        updateStats();
+        updateLeaderboard();
+      }
+    });
+  });
+
+  // Set SPC commands (10)
+  const spcValues = [10, 25, 50, 100, 250, 500, 1000, 5000, 10000, 50000];
+  spcValues.forEach(v => {
+    adminCommands.push({
+      id: "set_spc_" + v,
+      label: "Set SPC to " + v,
+      action: () => {
+        sprinklesPerClick = v;
+        logEvent("Admin: Set sprinkles per click to " + v + ".");
+        updateStats();
+      }
+    });
+  });
+
+  // Set SPS commands (10)
+  const spsValues = [10, 25, 50, 100, 250, 500, 1000, 5000, 10000, 50000];
+  spsValues.forEach(v => {
+    adminCommands.push({
+      id: "set_sps_" + v,
+      label: "Set SPS to " + v,
+      action: () => {
+        sprinklesPerSecond = v;
+        autoClickerLevel = v;
+        autoClickerLevelDisplay.textContent = "Current auto clicker level: " + autoClickerLevel;
+        logEvent("Admin: Set sprinkles per second to " + v + ".");
+        updateStats();
+      }
+    });
+  });
+
+  // Prestige commands (10)
+  for (let i = 1; i <= 10; i++) {
+    adminCommands.push({
+      id: "add_prestige_" + i,
+      label: "Add " + i + " prestige levels",
+      action: () => {
+        prestigeLevel += i;
+        prestigeMultiplier = 1 + prestigeLevel * 0.5;
+        logEvent("Admin: Added " + i + " prestige levels. Multiplier now x" + prestigeMultiplier.toFixed(2) + ".");
+        updateStats();
+      }
+    });
+  }
+
+  // Visual / chaos commands (20)
+  const bgColors = ["#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff", "#00ffff", "#ffb6c1", "#8a2be2"];
+  bgColors.forEach((c, idx) => {
+    adminCommands.push({
+      id: "bg_" + idx,
+      label: "Set background to " + c,
+      action: () => {
+        document.body.style.backgroundColor = c;
+        logEvent("Admin: Background set to " + c + ".");
+      }
+    });
+  });
+
+  adminCommands.push({
+    id: "shake_on",
+    label: "Enable screen shake",
+    action: () => {
+      if (screenShakeInterval) return;
+      screenShakeInterval = setInterval(() => {
+        const x = (Math.random() - 0.5) * 10;
+        const y = (Math.random() - 0.5) * 10;
+        document.body.style.transform = `translate(${x}px, ${y}px)`;
+      }, 50);
+      logEvent("Admin: Screen shake enabled.");
+    }
+  });
+  adminCommands.push({
+    id: "shake_off",
+    label: "Disable screen shake",
+    action: () => {
+      if (screenShakeInterval) {
+        clearInterval(screenShakeInterval);
+        screenShakeInterval = null;
+        document.body.style.transform = "";
+        logEvent("Admin: Screen shake disabled.");
+      }
+    }
+  });
+  adminCommands.push({
+    id: "invert_colors",
+    label: "Invert colors",
+    action: () => {
+      document.body.style.filter = "invert(1)";
+      logEvent("Admin: Colors inverted.");
+    }
+  });
+  adminCommands.push({
+    id: "normal_colors",
+    label: "Reset colors",
+    action: () => {
+      document.body.style.filter = "";
+      logEvent("Admin: Colors reset.");
+    }
+  });
+  adminCommands.push({
+    id: "hide_cupcake",
+    label: "Hide cupcake button",
+    action: () => {
+      cupcakeBtn.style.visibility = "hidden";
+      logEvent("Admin: Cupcake button hidden.");
+    }
+  });
+  adminCommands.push({
+    id: "show_cupcake",
+    label: "Show cupcake button",
+    action: () => {
+      cupcakeBtn.style.visibility = "visible";
+      logEvent("Admin: Cupcake button shown.");
+    }
+  });
+  adminCommands.push({
+    id: "free_upgrades",
+    label: "Make all upgrades free",
+    action: () => {
+      upgrades.forEach(u => u.cost = 0);
+      logEvent("Admin: All upgrades are now free.");
+      renderUpgrades();
+    }
+  });
+  adminCommands.push({
+    id: "max_upgrades",
+    label: "Max out all upgrades",
+    action: () => {
+      upgrades.forEach(u => {
+        u.owned += 50;
+        sprinklesPerClick += u.spcBonus * 50;
+        sprinklesPerSecond += u.spsBonus * 50;
+      });
+      logEvent("Admin: Maxed out all upgrades.");
+      renderUpgrades();
+      updateStats();
+    }
+  });
+  adminCommands.push({
+    id: "reset_progress",
+    label: "Hard reset progress",
+    action: () => {
+      sprinkles = 0;
+      sprinklesPerClick = 1;
+      sprinklesPerSecond = 0;
+      prestigeLevel = 0;
+      prestigeMultiplier = 1;
+      nextPrestigeCost = 10000;
+      upgrades.forEach(u => {
+        u.owned = 0;
+        u.cost = u.baseCost;
+      });
+      logEvent("Admin: Hard reset all progress.");
+      renderUpgrades();
+      updateStats();
+    }
+  });
+  adminCommands.push({
+    id: "zero_sprinkles",
+    label: "Set sprinkles to 0",
+    action: () => {
+      sprinkles = 0;
+      logEvent("Admin: Sprinkles set to 0.");
+      updateStats();
+      updateLeaderboard();
+    }
+  });
+
+  // Fill up to at least 100 commands with some fun randomizers
+  for (let i = adminCommands.length; i < 110; i++) {
+    adminCommands.push({
+      id: "random_cmd_" + i,
+      label: "Random chaos #" + i,
+      action: () => {
+        const r = Math.random();
+        if (r < 0.33) {
+          const amt = Math.floor(Math.random() * 1000000);
+          sprinkles += amt;
+          logEvent("Admin: Random chaos gave +" + amt + " sprinkles.");
+        } else if (r < 0.66) {
+          sprinklesPerClick *= 2;
+          sprinklesPerSecond *= 2;
+          logEvent("Admin: Random chaos doubled SPC and SPS.");
+        } else {
+          sprinkles = Math.floor(sprinkles / 2);
+          logEvent("Admin: Random chaos cut your sprinkles in half.");
+        }
+        updateStats();
+        updateLeaderboard();
+      }
+    });
+  }
+
+  function buildAdminButtons() {
+    adminButtonsContainer.innerHTML = "";
+    adminCommands.forEach(cmd => {
+      const btn = document.createElement("button");
+      btn.textContent = cmd.label;
+      if (cmd.id.includes("reset") || cmd.id.includes("zero") || cmd.id.includes("random") || cmd.id.includes("free") || cmd.id.includes("max")) {
+        btn.classList.add("danger");
+      } else if (cmd.id.startsWith("give_") || cmd.id.startsWith("mult_")) {
+        btn.classList.add("primary");
+      }
+      btn.addEventListener("click", cmd.action);
+      adminButtonsContainer.appendChild(btn);
+    });
+  }
+  buildAdminButtons();
+
+  // ===== Admin Command Console =====
+  function logConsole(msg) {
+    const div = document.createElement("div");
+    div.textContent = msg;
+    adminConsoleLog.prepend(div);
+  }
+
+  function runConsoleCommand(raw) {
+    const input = raw.trim();
+    if (!input) return;
+    logConsole("> " + input);
+    const parts = input.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const arg = parts[1];
+
+    if (cmd === "give") {
+      const val = parseFloat(arg);
+      if (!isNaN(val)) {
+        sprinkles += val;
+        logEvent("Console: Gave +" + val + " sprinkles.");
+        updateStats();
+        updateLeaderboard();
+      } else {
+        logConsole("Invalid number.");
+      }
+    } else if (cmd === "set_spc") {
+      const val = parseFloat(arg);
+      if (!isNaN(val)) {
+        sprinklesPerClick = val;
+        logEvent("Console: Set SPC to " + val + ".");
+        updateStats();
+      } else {
+        logConsole("Invalid number.");
+      }
+    } else if (cmd === "set_sps") {
+      const val = parseFloat(arg);
+      if (!isNaN(val)) {
+        sprinklesPerSecond = val;
+        autoClickerLevel = val;
+        autoClickerLevelDisplay.textContent = "Current auto clicker level: " + autoClickerLevel;
+        logEvent("Console: Set SPS to " + val + ".");
+        updateStats();
+      } else {
+        logConsole("Invalid number.");
+      }
+    } else if (cmd === "mult") {
+      const val = parseFloat(arg);
+      if (!isNaN(val)) {
+        sprinkles *= val;
+        logEvent("Console: Multiplied sprinkles by " + val + ".");
+        updateStats();
+        updateLeaderboard();
+      } else {
+        logConsole("Invalid number.");
+      }
+    } else if (cmd === "bg") {
+      if (arg) {
+        document.body.style.backgroundColor = arg;
+        logEvent("Console: Background set to " + arg + ".");
+      } else {
+        logConsole("Usage: bg #hexcolor");
+      }
+    } else if (cmd === "chaos") {
+      if (arg === "on") {
+        chaosMode = true;
+        logEvent("Console: Chaos mode ON.");
+      } else if (arg === "off") {
+        chaosMode = false;
+        logEvent("Console: Chaos mode OFF.");
+      } else {
+        logConsole("Usage: chaos on/off");
+      }
+    } else if (cmd === "unlock") {
+      adminUnlocked = true;
+      adminDot.style.display = "block";
+      logEvent("Console: Admin dot unlocked.");
+    } else if (cmd === "help") {
+      logConsole("Commands: give X, set_spc X, set_sps X, mult X, bg COLOR, chaos on/off, unlock, help");
+    } else {
+      logConsole("Unknown command. Try 'help'.");
+    }
+  }
+
+  adminConsoleRunBtn.addEventListener("click", () => {
+    runConsoleCommand(adminConsoleInput.value);
+    adminConsoleInput.value = "";
+  });
+
+  adminConsoleInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      runConsoleCommand(adminConsoleInput.value);
+      adminConsoleInput.value = "";
+    }
+  });
+</script>
+
+</body>
+</html>
+
+
